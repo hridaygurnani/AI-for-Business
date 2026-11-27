@@ -1,7 +1,7 @@
-# Funding Navigator: my version
 
-Personal working version of the group's Public Funding Navigator prototype (BI, AI for Business, autumn 2026).
-Started from the group's prototype by Vemund (https://github.com/Vemund01/Prototype-of-flaghship-service) at commit 65664d1,
-plus deadline status badges. The group's repo is the reference and is not edited from here.
+Prototype for the AI for Business group assignment (BI Oslo, autumn 2026).
 
-Changes in this version are listed in CHANGES.md.
+Live page: https://hridaygurnani.github.io/AI-for-Business/
+
+Started from Vemund's group prototype; the changes since then are listed in CHANGES.md.
+Edit index.html to change the app. The page updates about a minute after each commit.
