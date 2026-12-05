@@ -89,3 +89,12 @@
 - Erasmus for Young Entrepreneurs (S22) skips the amount check, so it no longer says the amount sought is "within the scheme's range".
 - Keyword reading: "no revenue yet" and planned revenue ("test it with paying customers") no longer count as revenue; revenue figures are not taken as the amount sought, and "budget" counts as a need; ages like "six-month-old" are read; lab work, new materials, photonics, TRL and spin-outs count as R&D or deep tech; "our CEO is a woman" counts as women-led; opening a café or restaurant counts as a traditional business.
 - Data (19 rows): Koblingsboks closed; STUD-ENT reopened (deadline 19 Feb 2027); Eurostars next call 17 Dec 2026 to 4 Mar 2027; EIC Accelerator 2027 cut-offs (20 Jan, 17 Mar, 1 Sep, 4 Nov); Innovation Norway rows re-checked on innovasjonnorge.no; 7 links moved from third-party pages to the funders' own pages.
+
+## Small fixes (2026-12-05)
+- Privacy check: phone numbers written as 912 34 567, +47 912 34 567 or +4791234567 are now caught and removed (before, only 91 23 45 67 was). Amounts such as NOK 12 500 000 are not flagged.
+- Old results are hidden while the privacy prompt is shown.
+- Approved shortlist keeps the "re-check" and "needs verification" flags, shows the check date as a date (5 Dec 2026), and no longer prints a double period after deadlines.
+- Reasons show whole words ("larger", "companies") instead of word stems ("larg", "compani"). Scores and rankings are unchanged for all 8 test profiles.
+- Mobile: the three tabs share the width instead of the last one being cut off.
+- Inside claude.ai, the log and database downloads use the page's downloads permission.
+- The built-in database label no longer says "27 schemes"; the count and dates come from the data.
