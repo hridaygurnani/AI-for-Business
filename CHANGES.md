@@ -82,3 +82,10 @@
 - Added S50 Verification of research commercialisation (Research Council of Norway), read on the funder's own page. It is closed for now and only fits spin-outs from research organisations, so it never reaches a typical founder's shortlist. The database now has 47 schemes.
 - S01: the scheme page confirms NOK 100,000 / 200,000 (the NOK 150,000 on a third-party page is wrong). The company form is still flagged: the scheme page says "usually ENK or AS", the general start-up page says limited companies only.
 - Looked at and not added: Grønn plattform (page still describes the 2023 round), Nordic Innovation project calls and the EIT Higher Education Initiative call (consortia, not founders), the EIT Manufacturing community (closed down in April 2026), Startuplab and other private investors (not public funding).
+
+## Wrong suggestions, keyword misreads and data update (2026-12-05)
+- Catalyse NEB (S27) now needs environmental technology, with design and inclusion left to the advisor. Before, it was suggested for 6 of the 8 built-in profiles.
+- EIT Health Innovation Validation (S29) now needs international partners: the call requires a consortium from at least two countries. It no longer ranks first for single start-ups.
+- Erasmus for Young Entrepreneurs (S22) skips the amount check, so it no longer says the amount sought is "within the scheme's range".
+- Keyword reading: "no revenue yet" and planned revenue ("test it with paying customers") no longer count as revenue; revenue figures are not taken as the amount sought, and "budget" counts as a need; ages like "six-month-old" are read; lab work, new materials, photonics, TRL and spin-outs count as R&D or deep tech; "our CEO is a woman" counts as women-led; opening a café or restaurant counts as a traditional business.
+- Data (19 rows): Koblingsboks closed; STUD-ENT reopened (deadline 19 Feb 2027); Eurostars next call 17 Dec 2026 to 4 Mar 2027; EIC Accelerator 2027 cut-offs (20 Jan, 17 Mar, 1 Sep, 4 Nov); Innovation Norway rows re-checked on innovasjonnorge.no; 7 links moved from third-party pages to the funders' own pages.
