@@ -244,6 +244,7 @@ footer{margin:30px 0 56px; color:var(--slate); font-size:.8125rem; max-width:70c
 @media (max-width:720px){
   .top .wrap{flex-wrap:wrap; gap:6px 10px;}
   .tabs{order:3; width:100%; margin:0; overflow-x:auto;}
+  .tabs button{flex:1 1 0; min-width:0; padding:8px 4px; font-size:.875rem; white-space:normal; text-align:center; line-height:1.2;}
   .how{grid-template-columns:1fr 1fr;}
 }
 @media (max-width:420px){ .how{grid-template-columns:1fr;} }
@@ -834,13 +835,13 @@ function piiScan(text){
   const re = [
     {name:"possible personal ID number", rx:/\b\d{6}\s?\d{5}\b/g},
     {name:"email address", rx:/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g},
-    {name:"phone number", rx:/(\+47\s?)?\b\d{2}\s?\d{2}\s?\d{2}\s?\d{2}\b/g}
+    {name:"phone number", rx:/\+47[\s-]?\d(?:[\s-]?\d){7}\b|\b\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}\b|\b\d{3}[\s-]?\d{2}[\s-]?\d{3}\b/g}
   ];
   re.forEach(x => { const m = text.match(x.rx); if (m) m.forEach(v => hits.push({name:x.name, value:v})); });
   return hits;
 }
 function piiRemove(text){
-  return text.replace(/\b\d{6}\s?\d{5}\b/g,"[removed]").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,"[removed]").replace(/(\+47\s?)?\b\d{2}\s?\d{2}\s?\d{2}\s?\d{2}\b/g,"[removed]");
+  return text.replace(/\b\d{6}\s?\d{5}\b/g,"[removed]").replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,"[removed]").replace(/\+47[\s-]?\d(?:[\s-]?\d){7}\b|\b\d{2}[\s-]?\d{2}[\s-]?\d{2}[\s-]?\d{2}\b|\b\d{3}[\s-]?\d{2}[\s-]?\d{3}\b/g,"[removed]");
 }
 if (typeof module !== "undefined") module.exports = {BUILTIN_MATRIX, jurCheck, REG_COUNTRIES, parseSheet, whatIfRegistered, runRules, normFacts, extractionPrompt, rankingPrompt, PROFILES, piiScan, piiRemove, FACT_FIELDS};
 
@@ -1029,6 +1030,7 @@ function localExtract(text){
 
 const STOP = new Set("the a an and or of to for in on with by at from is are be as that this it its we our you your their they them us i my me can will would should has have had not no but only more most less than into over under about after before up out per also any each other such which who what when where how all both very own same so just do does did use used using between within during including one two three year years month months nok million first new small large help helps".split(" "));
 function stem(w){ return w.replace(/(ing|ed|es|er|ene|en|s)$/,""); }
+function wordPairs(s){ return String(s||"").toLowerCase().replace(/[^a-zæøå0-9& ]+/g," ").split(/\s+/).filter(w => w.length>3 && !STOP.has(w)).map(w => [stem(w), w]).filter(p => p[0].length>2 && !STOP.has(p[0])); }
 function words(s){ return String(s||"").toLowerCase().replace(/[^a-zæøå0-9& ]+/g," ").split(/\s+/).filter(w => w.length>3 && !STOP.has(w)).map(stem).filter(w => w.length>2 && !STOP.has(w)); }
 
 function localRank(facts, cands, rules){
@@ -1068,8 +1070,8 @@ function localRank(facts, cands, rules){
     if (/mobility grant|exchange/i.test(s.type)){ if (f.company_registered === "no" || f.stage === "idea"){ score += 2; reasons.push("it is open to founders before or just after they start a company"); } else score -= 2; }
     const closed = !!(s.lastDeadline && s.lastDeadline < todayIso());
     if (s.type.toLowerCase().indexOf("loan")>=0 && (f.stage==="idea"||f.stage==="prototype")) score -= 1;
-    const overlap = words(s.summary).filter(w => purposeWords.has(w));
-    const uniq = Array.from(new Set(overlap));
+    const ov = new Map(); wordPairs(s.summary).forEach(p => { if (purposeWords.has(p[0]) && !ov.has(p[0])) ov.set(p[0], p[1]); });
+    const uniq = Array.from(ov.values());
     if (uniq.length){ score += Math.min(2, uniq.length*0.5); }
     let why = "";
     if (reasons.length) why = "Fits because " + reasons.slice(0,2).join(" and ") + ".";
@@ -1143,7 +1145,7 @@ var deadlineMeter = function(sch){
   return '<div class="dl unknown"><div class="bar"></div><span class="lbl">Dates vary: check the funder</span></div>';
 };
 var sampleFn = null, downloadsApi = null, ctl = null;
-var BUILTIN_NAME = "Built-in database (27 schemes, checked 2026-10-16 to 2026-11-09)";
+var BUILTIN_NAME = "Built-in database";
 var cur = parseSheet(BUILTIN_MATRIX, BUILTIN_NAME); cur.builtin = true;
 var state = {profileId:"", text:"", raw:null, facts:null, rules:null, cand:[], ranking:null, guard:null, shortlist:[], decisions:[], runs:[], questions:[], note:"", skipped:{}, countryManual:false, openQ:0};
 var LABEL = {yes:"Passes rule check", maybe:"Needs checking", short:"Qualifies, but not enough money", out:"Out of reach for now", no:"Does not qualify", unlikely:"Not indicated"};
@@ -1217,6 +1219,9 @@ async function boot(){
       sampleFn = await window.claude.use("sample");
     }
   }catch(e){ sampleFn = null; }
+  try{
+    if (window.claude && window.claude.use){ downloadsApi = await window.claude.use("downloads"); }
+  }catch(e){ downloadsApi = null; }
   updateAI();
 }
 
@@ -1350,6 +1355,7 @@ async function doExtract(skipPII){
   if (!text){ setMsg("m1","Write or load a founder description first.","warn"); return; }
   var hits = skipPII ? [] : piiScan(text);
   if (hits.length){
+    hideFrom(2); $("finalBox").innerHTML = ""; setView("describe");
     $("piiBox").innerHTML = '<div class="msg warn"><strong>Possible personal data found:</strong> '
       + hits.map(function(h){ return esc(h.name)+' ("'+esc(h.value)+'")'; }).join(", ")
       + '. Remove personal data before you continue.<div class="row"><button id="pRemove">Remove and continue</button><button id="pKeep">Not personal data, continue</button></div></div>';
@@ -1861,7 +1867,7 @@ $("btnApprove").onclick = function(){
   if (kept.length){
     h += '<ol>' + kept.map(function(d){
       var s = dbOf(d.id);
-      return '<li><strong>'+esc(s.name)+'</strong> ('+esc(s.type)+', '+esc(s.funder)+')<br>'+esc(d.reason)+'<br><span class="meta">'+esc(s.amount)+(altAmounts(s) ? ' ('+esc(altAmounts(s))+')' : '')+'. '+esc(s.deadline)+'. Checked '+esc(s.checked)+'. </span><a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">Official page</a></li>';
+      return '<li><strong>'+esc(s.name)+'</strong> ('+esc(s.type)+', '+esc(s.funder)+')<br>'+esc(d.reason)+'<br><span class="meta">'+esc(s.amount)+(altAmounts(s) ? ' ('+esc(altAmounts(s))+')' : '')+'. '+esc(String(s.deadline||"").replace(/[.\s]+$/,""))+'. Checked '+esc(/^\d{4}-\d{2}-\d{2}$/.test(s.checked) ? fmtDate(s.checked) : s.checked)+(staleNote(s) ? ' ('+esc(staleNote(s))+')' : '')+'. </span>'+(s.verify ? '<br><span class="meta">Needs verification: '+esc(s.verify)+'</span><br>' : '')+'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">Official page</a></li>';
     }).join("") + '</ol>';
   }
   h += '<p class="meta" style="margin:10px 0 0">Advisor changed '+changed+' of '+state.decisions.length+' items. Check every scheme on the funder\'s own page before applying.</p></div>';
